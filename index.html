@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Neon Digital Clock</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      color: #e0e0ff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .clock-container {
+      position: relative;
+      text-align: center;
+      padding: 2.5rem 3rem;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 
+        0 8px 32px rgba(0, 0, 0, 0.5),
+        inset 0 0 20px rgba(100, 100, 255, 0.08);
+      min-width: 320px;
+      max-width: 90vw;
+    }
+
+    .time {
+      font-size: clamp(3.8rem, 12vw, 7.2rem);
+      font-weight: 600;
+      letter-spacing: 6px;
+      color: #e0e0ff;
+      text-shadow: 
+        0 0 10px #a5b4fc,
+        0 0 20px #818cf8,
+        0 0 40px #6366f1,
+        0 0 80px #4f46e5;
+      margin-bottom: 0.4rem;
+      line-height: 0.95;
+      transition: all 0.4s ease;
+    }
+
+    .time.fade {
+      opacity: 0.4;
+      transform: scale(0.98);
+    }
+
+    .ampm {
+      font-size: clamp(1.4rem, 5vw, 2.2rem);
+      color: #c7d2fe;
+      text-shadow: 0 0 12px #a5b4fc;
+      margin-left: 0.6rem;
+      vertical-align: super;
+      font-weight: 500;
+    }
+
+    .date {
+      font-size: clamp(1.1rem, 3.5vw, 1.5rem);
+      color: #a5b4fc;
+      margin: 1.2rem 0 2rem;
+      opacity: 0.9;
+    }
+
+    .format-toggle {
+      padding: 0.9rem 2.2rem;
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: white;
+      background: linear-gradient(45deg, #6366f1, #8b5cf6);
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+      transition: all 0.3s ease;
+      margin-top: 0.8rem;
+    }
+
+    .format-toggle:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 30px rgba(99, 102, 241, 0.55);
+      background: linear-gradient(45deg, #7c3aed, #a78bfa);
+    }
+
+    .format-toggle:active {
+      transform: translateY(1px);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 480px) {
+      .clock-container {
+        padding: 2rem 1.8rem;
+      }
+      .time {
+        letter-spacing: 4px;
+      }
+      .format-toggle {
+        padding: 0.8rem 1.8rem;
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="clock-container">
+    <div class="time" id="time">00:00:00</div>
+    <span class="ampm" id="ampm"></span>
+
+    <div class="date" id="date"></div>
+
+    <button class="format-toggle" id="toggleBtn">Switch to 24-hour</button>
+  </div>
+
+  <script>
+    const timeEl   = document.getElementById('time');
+    const ampmEl   = document.getElementById('ampm');
+    const dateEl   = document.getElementById('date');
+    const toggleBtn = document.getElementById('toggleBtn');
+
+    let is24Hour = false;
+
+    function updateClock() {
+      const now = new Date();
+
+      let h = now.getHours();
+      let m = now.getMinutes();
+      let s = now.getSeconds();
+
+      let ampm = '';
+
+      if (!is24Hour) {
+        ampm = h >= 12 ? 'PM' : 'AM';
+        h = h % 12 || 12; // convert 0 → 12
+      }
+
+      // Add leading zeros
+      h = String(h).padStart(2, '0');
+      m = String(m).padStart(2, '0');
+      s = String(s).padStart(2, '0');
+
+      // Brief fade animation
+      timeEl.classList.add('fade');
+      setTimeout(() => {
+        timeEl.textContent = `${h}:${m}:${s}`;
+        ampmEl.textContent = is24Hour ? '' : ampm;
+        timeEl.classList.remove('fade');
+      }, 150);
+
+      // Date
+      const options = { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' };
+      dateEl.textContent = now.toLocaleDateString('en-US', options);
+    }
+
+    // Toggle format
+    toggleBtn.addEventListener('click', () => {
+      is24Hour = !is24Hour;
+      toggleBtn.textContent = is24Hour ? 'Switch to 12-hour' : 'Switch to 24-hour';
+      updateClock(); // immediate refresh
+    });
+
+    // Start clock
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+
+</body>
+</html>
